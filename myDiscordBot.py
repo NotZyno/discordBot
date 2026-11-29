@@ -3,16 +3,12 @@ from discord.ext import commands
 import datetime as date
 from cogs import CommandCog
 from cogs import ListenerCog
-from utils import colors, getTime
-GRAY = "\033[90m"
-RED = "\033[31m"
-GREEN = "\033[32m"
-YELLOW = "\033[33m"
-RESET = "\033[0m"
+from utils import getTime
+from utils import RED, RESET, GRAYS, GREEN
 
 
 # Główna klasa bota
-class MyDiscordBot:
+class MyDiscordBot(commands.Bot):
     def __init__(self, token):
         self.token = token
 
@@ -23,7 +19,8 @@ class MyDiscordBot:
         intents.messages = True
 
         # Inicjalizacja bota
-        self.bot = commands.Bot(command_prefix='!', intents=intents)
+        super().__init__(command_prefix='!', intents=discord.Intents.default())
+        
 
         # Dodanie coga (Nw co to jest) potrzebne do komend
         async def hook():
@@ -32,18 +29,18 @@ class MyDiscordBot:
             # await self.bot.add_cog(ListenerCog(self.bot))
 
             # Ładowanie cogów poprzez rozszerzenia tzn cogi są ładowane przez funkcję setup w klasach modułu cogs
-            await self.bot.load_extension('cogs.commands')
-            await self.bot.load_extension('cogs.listeners')
+            await self.load_extension('cogs.commands')
+            await self.load_extension('cogs.listeners')
 
             # Synchronizacja komend slash
             try:
-                self.bot.loop.create_task(self.sync_commands())
+                self.loop.create_task(self.sync_commands())
             except AttributeError as e:
                 print(f"Error syncing commands: {e}")
-        self.bot.setup_hook = hook
+        self.setup_hook = hook
             
         # Łączenie bota
-        @self.bot.event
+        @self.event
         async def on_ready():
             print(f'[{self.getTime()}] LOGGED IN AS {GREEN}{self.bot.user}{RESET}')
             try:
@@ -57,7 +54,7 @@ class MyDiscordBot:
                 print(f"Error updating message: {e}")
 
         # Obsługa błędów komend
-        @self.bot.event
+        @self.event
         async def on_command_error(ctx: commands.Context, error: commands.CommandError):
             print(f"Użytkownik {ctx.message.author} wywołał {ctx.command}: {error}")
             if ctx.message.content.startswith('!!'):

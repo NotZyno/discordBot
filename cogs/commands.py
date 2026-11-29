@@ -3,7 +3,7 @@ from discord.ext import commands
 from discord import app_commands
 import datetime as date
 from utils import getTime
-from utils.colors import *
+from utils import RED, RESET, GRAY
 
 # Co to jest?
 class CommandCog(commands.Cog):
