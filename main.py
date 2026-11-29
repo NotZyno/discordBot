@@ -3,7 +3,7 @@ import myDiscordBot
 import os
 from dotenv import load_dotenv
 import asyncio
-from utils.colors import *
+from utils import RED, RESET
 from utils import getTime
 
 
