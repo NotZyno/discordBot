@@ -11,7 +11,7 @@ from utils.colors import *
 
 # Co to jest?
 class ListenerCog(commands.Cog):
-    def __init__(self, bot: MyDiscordBot):
+    def __init__(self, bot: "MyDiscordBot"):
         self.bot = bot
 
     # Reakcja na wiadomość
@@ -26,15 +26,15 @@ class ListenerCog(commands.Cog):
         if message.channel.name != "bot-ai":
             await message.channel.send("Wiadomości mogą być wysyłane tylko w kanale #bot-ai")
             return
-        if not message.content.startswith('!!'):
-            return
+        # if not message.content.startswith('!!'):
+        #     return
 
 
     # Event na zmianę stanu głosowego tzn. dołączenie/opuszczenie kanału
     @commands.Cog.listener()
     async def on_voice_state_update(self, member: discord.Member, before: discord.VoiceState, after: discord.VoiceState):
         if before.channel == after.channel:
-            print(f"{getTime()} Użytkownik {member} wyciszył się" if member.voice.self_mute else f"{getime()} Użytkownik {member} odciszył się")
+            print(f"{getTime()} Użytkownik {member} wyciszył się" if member.voice.self_mute else f"{getTime()} Użytkownik {member} odciszył się")
         elif before.channel is not None and before.channel != after.channel:
             print(f"{getTime()} Użytkownik: {member} zmienił stan głosowy z {before.channel} na {after.channel}")
         elif before.channel is None and after.channel is not None:
