@@ -21,7 +21,7 @@ class MyDiscordBot(commands.Bot):
         intents.messages = True
 
         # Inicjalizacja bota
-        super().__init__(command_prefix='!', intents=discord.Intents.default())
+        super().__init__(command_prefix='!', intents=intents)
         
 
         # Dodanie coga (Nw co to jest) potrzebne do komend
@@ -44,13 +44,11 @@ class MyDiscordBot(commands.Bot):
         # Event na łączenie bota
         @self.event
         async def on_ready():
-            print(f'[{self.getTime()}] LOGGED IN AS {GREEN}{self.user}{RESET}')
+            print(f'[{getTime()}] LOGGED IN AS {GREEN}{self.user}{RESET}')
             try:
                 # Wiadomość o włączeniu bota
-                await self.wait_until_ready()
-                channel = self.get_channel(1396137986193752134)  # Zamień na ID swojego kanału
-                message_id = 1426708832469647390  # Zamień na ID swojej wiadomości
-                msg = await channel.fetch_message(message_id)
+                channel = self.get_channel(self.CHANNEL_ID)  # Zamień na ID swojego kanału
+                msg = await channel.fetch_message(self.MESSAGE_ID)  # Zamień na ID swojej wiadomości
                 await msg.edit(embed=discord.Embed(title="Bot jest włączony", color=0x00ff00))
             except Exception as e:
                 print(f"Error updating message: {e}")
@@ -61,27 +59,32 @@ class MyDiscordBot(commands.Bot):
         @self.event
         async def on_command_error(ctx: commands.Context, error: commands.CommandError):
             print(f"Użytkownik {ctx.message.author} wywołał {ctx.command}: {error}")
-            if ctx.message.content.startswith('!!'):
-                return
             if isinstance(error, commands.CommandNotFound):
                 if ctx.message.content.startswith('!'):
                     await ctx.send(f"Nie ma komendy {ctx.message.content}")
                 return
+            
+    async def start(self):
+        try:
+            await super().start(self.TOKEN)
+        except Exception as e:
+            print(f"{getTime()}{RED} Błąd podczas uruchamiania bota: {e} {RESET}")
+            await self.close()
+            
     async def close(self):
-        await super().close()
+        # Można dodać try except w razie jakby wiadomość nie zmieniła się lub wystąpił błąd
+        try:
+            msg = await self.get_channel(self.CHANNEL_ID).fetch_message(self.MESSAGE_ID) 
+            await msg.edit(embed=discord.Embed(title="Bot został zatrzymany.", color=0xff0000))
+        except Exception as e:
+            print(f"Błąd podczas aktualizacji wiadomości: {e}")
 
-        msg = await self.get_channel(self.CHANNEL_ID).fetch_message(self.MESSAGE_ID) 
-        await msg.edit(embed=discord.Embed(title="Bot został zatrzymany.", color=0xff0000))
+        await super().close()
         print(f"{getTime()}{RED} Bot został wyłączony. {RESET}")
 
     async def sync_commands(self):
         await self.wait_until_ready()
         try:
-            await self.tree.sync() # Można ustawić na dany serwer (przyśpiesza to dodawanie komend slash)
+            await self.tree.sync()
         except Exception as e:
-            print(f"Error syncing commands: {e}")
-
-     # Getter Time
-    def getTime(self):
-        return date.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
+            print(f"Błąd podczas synchronizacji {e}")
